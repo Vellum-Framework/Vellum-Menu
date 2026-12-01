@@ -1,0 +1,10 @@
+api = 1
+name = "Vellum-Menu"
+version = "1"
+
+
+page = "pages/index.html"
+preload = true
+z = 400
+focus = "open"
+events_out = ["welcome.*"]
