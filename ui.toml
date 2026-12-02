@@ -2,7 +2,7 @@ api = 1
 name = "Vellum-Menu"
 version = "1"
 
-
+[frames.vellum-menu]
 page = "pages/index.html"
 preload = true
 z = 400
