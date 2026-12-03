@@ -1,0 +1,225 @@
+(function() {
+  "use strict";
+
+  const { h, ref } = window.Vue;
+  let messageHandler = function() {};
+
+  async function emitServer(eventName, payload) {
+    await window.KcdMp.emitServer("vellum-menu:" + eventName, payload);
+  }
+
+  const menuElement = {
+    props: {
+      element: {
+        type: Object,
+        required: true
+      }
+    },
+
+    methods: {
+      sendCallback(value, hasValue) {
+        const payload = { ...this.element };
+        if (hasValue) {
+          this.data.value = value;
+          payload.value = value;
+        }
+        this.$emit("action", { action: "callback", payload });
+      },
+    },
+
+    render() {
+      const element = this.element;
+      const data = element.data;
+      const type = String(element.type || "").toLowerCase();
+      let content;
+
+      switch (type) {
+        case "header":
+          content = h("h1", data.value);
+          break;
+        case "line":
+          content = h("hr");
+          break;
+      }
+
+
+      /*
+        Making a div with a class and style as a prop and content as a child.
+        Effectively creating, for example not 100% accurate, this structure inside of HTML
+        <div class: "menu-element"; style: "data.style">
+          <h1>
+            Whatever data.value is
+          </h1>
+        </div>
+      */
+      return h("div", {
+        class: "menu-element",
+        style: data.style || element.style || "",
+      }, [content]);
+    }
+  }
+
+  const menuFrame = {
+    components: { menuElement },
+
+    props: {
+      menu: {
+        type: Object,
+        required: true
+      }
+    },
+
+    methods: {
+      close() {
+        this.$emit("closed", this.menu.menuId);
+      },
+      forwardAction(action) {
+        this.$emit("menu-action", action);
+      }
+    },
+
+    render() {
+      const config = this.menu.config || {};
+      const activePage = this.menu.activePage || {};
+      const elements = Array.isArray(activePage) ? activePage : (activePage.elements || []);
+
+      let entries;
+      if (Array.isArray(elements)) {
+        entries = elements.map((element, index) => ({ // Loops through every element
+          key: element.elementId ?? index, // If they dont pass a .elementId in their lua then we default to the index
+          element
+        }))
+      } else if (elements && typeof elements === "object") {
+        entries = Object.keys(elements).map((key) => ({ key, element: elements[key] }));
+      } else {
+        entries = [];
+      }
+
+      /*
+        The end result will be something like
+
+        <section>
+          <header>
+            <span></span>
+            <button>x</button>
+          </header>
+
+          <div>
+
+            // Comment: Now comes our html from our menuElement itself. This is example so not fully accurate.
+            <div class: "menu-element"; style: "data.style">
+              <h1>
+                Whatever data.value is
+              </h1>
+            </div>
+
+            //end content from menuElement itself
+          </div>
+        </section>
+      */
+      return h("section", {
+        class: "menu-panel",
+        style: {
+          width: config.width,
+          height: config.height
+        }
+      }, [
+        h("header", {
+          class: "menu-title",
+          style: { cursor: "default", touchAction: "auto" }
+        }, [
+          h("span", config.title),
+          h("button", {
+            type: "button",
+            class: "close-button", "aria-label": "Close menu",
+            title: "Close menu",
+            onClick: this.close,
+          }, "×")
+        ]),
+        h("div", { class: "menu-content" }, entries.map((entry) =>
+          h(menuElement, {
+            key: entry.key,
+            element: entry.element,
+            onAction: this.forwardAction
+          })
+        ))
+      ])
+    }
+  }
+
+
+  const app = window.Vue.createApp({
+    components: { menuFrame },
+
+    setup() {
+      const activeMenu = ref(null);
+
+      function prepMessage(receivedMessage) {
+        let message = receivedMessage;
+        if (typeof message === "string") {
+          try {
+            message = JSON.parse(message);
+          } catch (error) {
+            console.log("Ignoring Invalid JSON");
+          }
+        }
+
+        if (message.action === "createmenu") {
+          if (message.menuId !== null) {
+            activeMenu.value = message;
+          }
+        } else if (message.action === "closemenu" && activeMenu.value && String(activeMenu.value.menuId) === String(message.menuid)) {
+          activeMenu.value = null;
+        }
+      }
+      messageHandler = prepMessage;
+
+      function closeMenu(menuId) {
+        emitServer("close", { menuId } );
+        activeMenu.value = null;
+      }
+
+      /*
+        The end result will be something like
+
+        <main>
+
+          // Comment: Content from our menuFrame
+          <section>
+            <header>
+              <span></span>
+              <button>x</button>
+            </header>
+
+            <div>
+
+              // Comment: Now comes our html from our menuElement itself. This is example so not fully accurate.
+              <div class: "menu-element"; style: "data.style">
+                // Comment: Note in this example there is only one menuElement present but in a real use case there will be many more.
+                <h1>
+                  Whatever data.value is
+                </h1>
+              </div>
+
+              //end content from menuElement itself
+            </div>
+          </section>
+          // end content from our menuFrame
+
+        </main>
+      */
+      return () => h("main", [
+        activeMenu.value? h(menuFrame, {
+          key: String(activeMenu.value.menuId),
+          menu: activeMenu.value,
+          onClosed: closeMenu
+        }) : h("hr") // If it can not create the content it will simply display a line
+      ])
+    }
+  })
+
+  app.mount("#app");
+
+  window.KcdMp.onMessage(messageHandler); // This allows messages received on KcdMp's side to be handled by our messageHandler function
+  window.addEventListener("message", (event) => messageHandler(event.data)); // This just creates a listener and calls and passes the data received to our messageHandler funct
+})();

@@ -1,10 +1,14 @@
 api = 1
 name = "Vellum-Menu"
-version = "1"
+version = "0.0.1"
 
 [frames.vellum-menu]
 page = "pages/index.html"
 preload = true
-z = 400
+z = 999
 focus = "open"
-events_out = ["welcome.*"]
+events_out = [
+  "vellum-menu:callback",
+  "vellum-menu:close",
+  "vellum-menu:ready"
+]

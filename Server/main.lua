@@ -1,16 +1,111 @@
-Vellum.Loader.AsyncJobs.RunAsync(function()
+-- Every script that runs on the Vellum Framework must use Vellum.Loader.AsyncJobs.RunAsync and keep its entire logic within this. Required scripts must have their own RunAsync, and the way to communicate between the 2 would best be done through a API registered with Vellum
+-- I am designing Vellum-Menu and all official Vellum scripts in the proper way any script that wants to run on Vellum should be made. So use official Vellum scripts as a guide book when making your own mods.
+Vellum.Loader.AsyncJobs.RunAsync(function ()
+    -- Any logic that only has to be done once this will not be ran again. Any logic that needs to be ran the entire time the server is up MUST go inside of the while true do loop
+    -- Best to use this space to register you API's, functions, variables that need to exist the entire time etc
+    local vellumMenu = {}
+
+    function vellumMenu.SendMessage(pid, modName, message)
+        if type(message) == "table" then
+
+            -- A lua switch
+            local allMessages = {
+                ["closemenu"] = function ()
+                    HidePlayerWebFrame(pid, "vellum-menu")
+                end,
+                ["createmenu"] = function ()
+                    --
+                end
+            }
+
+            -- Every option in allMessages will have a function() attached. The function can be blank, but it exists to give certain messages that might require some extra setup or cleanup to run them cleanly and modularly.
+            -- and since every option will have a function() attached then allMessages[message.action] will return true because something exists on that option.
+            if allMessages[message.action] then
+                allMessages[message.action]()
+                local sent, sendReason = SendPlayerWebMessage(pid, "vellum-menu", message)
+                if not sent then
+                    if Vellum.Config.DebugMode then
+                        Vellum.Print.PrintLog("White", true, true, "Mod: " .. modName .. " failed to send message to web. Reason: " .. sendReason, "Vellum-Menu", "BrightBlue")
+                        return
+                    end
+                end
+            end
+        else
+            if Vellum.Config.DebugMode then
+                Vellum.Print.PrintLog("White", true, true, "Mod: " .. modName .. " failed to send message to web. Message received was not a table.", "Vellum-Menu", "BrightBlue")
+                return
+            end
+        end
+    end
+
+    function vellumMenu.Create(pid, modName, menuData)
+        if type(menuData) == "table" then
+
+            local createMenuMessage = {
+                action = "createmenu",
+                menuId = menuData.menuid or menuData.menuId,
+                config = menuData.config,
+                activePage = menuData.activepage or menuData.activePage
+            }
+
+            local shown, showReason = ShowPlayerWebFrame(pid, "vellum-menu")
+            if not shown then
+                if Vellum.Config.DebugMode then
+                    Vellum.Print.PrintLog("White", true, true, "Mod: " .. modName .. " failed to create menu using Vellum-Menu. Frame could not be shown.", "Vellum-Menu", "BrightBlue")
+                    return
+                end
+            end
+            local focused, focusReason = SetPlayerWebFocus(pid, "vellum-menu", true, true)
+            if not focused then
+                if Vellum.Config.DebugMode then
+                    Vellum.Print.PrintLog("White", true, true, "Mod: " .. modName .. " failed to create menu using Vellum-Menu. Could not set player web focus.", "Vellum-Menu", "BrightBlue")
+                    return
+                end
+            end
+
+            local sent, sendReason = SendPlayerWebMessage(pid, "vellum-menu", createMenuMessage)
+            if not sent then
+                if Vellum.Config.DebugMode then
+                    Vellum.Print.PrintLog("White", true, true, "Mod: " .. modName .. " failed to create menu using Vellum-Menu. Could not send message to web.", "Vellum-Menu", "BrightBlue")
+                    return
+                end
+            end
+        else
+            if Vellum.Config.DebugMode then
+                Vellum.Print.PrintLog("White", true, true, "Mod: " .. modName .. " failed to create menu using Vellum-Menu. The data received was an improper format.", "Vellum-Menu", "BrightBlue")
+                return
+            end
+        end
+    end
+
+
+    Vellum.RegisterAPI("Vellum-Menu", vellumMenu)
+
+    -- Any logic that needs to be done constantly
+    -- If you have none you can ommit this loop
+    local demoMenu = {
+        menuid = "Vellum-Menu:Demo",
+        config = {
+            title = "Vellum Menu",
+            width = "600px",
+            height = "300px"
+        },
+        activepage = {
+            elements = {
+                {
+                    elementId = "MainHeader",
+                    type = "header",
+                    data = { value = "Testing" }
+                }
+            }
+        }
+    }
+
+    RegisterCommand("testvel", function ()
+        vellumMenu.Create(0, "Vellum-Menu", demoMenu)
+    end)
+
     while true do
-        --Log("Loaded vellum menu")
         coroutine.yield()
     end
 end)
-
---[[ 
-function OnPlayerWebStatus(pid, status, reason)
-    Log("WEB STATUS: " .. status .. " REASON: " .. reason)
-    if status == 'ready' then
-        Log("WEB READY")
-        ShowPlayerWebFrame(pid, "vellum-menu")
-    end
-end
-]]

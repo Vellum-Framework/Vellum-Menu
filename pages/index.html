@@ -1,60 +1,17 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<title>Vue test</title>
-<link rel="stylesheet" href="../basicrp.css">
-</head>
-<body class="ready">
-<div id="app" v-cloak>
-  <section class="window" style="width:420px">
-    <header>
-      <h1>Vue test</h1>
-      <button class="close" type="button" @click="close">&times;</button>
-    </header>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Vellum Menu</title>
+    <link rel="stylesheet" href="menu.css">
+  </head>
 
-    <div style="padding:12px 16px">
-      <p>Vue is working if you can see a number here: <b>{{ count }}</b></p>
-      <button class="action" type="button" @click="count++">Click me</button>
-
-      <p style="margin-top:14px">Type something:</p>
-      <input v-model="text" placeholder="hello"
-             style="font:inherit;color:inherit;background:rgba(0,0,0,.35);border:1px solid var(--edge);border-radius:4px;padding:4px 8px;user-select:text">
-      <p>You typed: <b>{{ text || '(nothing yet)' }}</b></p>
-
-      <p>Last message from the mode:</p>
-      <pre style="margin:0;color:var(--dim);white-space:pre-wrap">{{ last ?? '(none yet)' }}</pre>
-
-      <button class="action" type="button" style="margin-top:10px" @click="ping">Send test event</button>
+  <body>
+    <div id="app">
+      <div id="boot-status">Vellum Menu is loading. If this remains visible, a script failed to start.</div>
     </div>
-  </section>
-</div>
-
-<script src="../vendor/vue.global.prod.js"></script>
-<script>
-  // Fake KcdMp when opened outside the game, so the page still runs
-  if (!window.KcdMp) {
-    window.KcdMp = {
-      onMessage(cb) { setTimeout(() => cb({ hello: "from the fake mode" }), 300); },
-      emitServer(name, payload) { console.log("emit", name, payload); return Promise.resolve(); },
-    };
-  }
-
-  const { createApp, ref } = Vue;
-  const last = ref(null);
-
-  // register at module level, before mount
-  KcdMp.onMessage((data) => { last.value = JSON.stringify(data); });
-
-  createApp({
-    setup() {
-      const count = ref(0);
-      const text = ref("");
-      const ping = () => KcdMp.emitServer("menu.test", { count: count.value, text: text.value }).catch(() => {});
-      const close = () => KcdMp.emitServer("menu.close").catch(() => {});
-      return { count, text, last, ping, close };
-    },
-  }).mount("#app");
-</script>
-</body>
+    <script src="./vendor/vue.global.prod.js"></script>
+    <script src="menu.js"></script>
+  </body>
 </html>
