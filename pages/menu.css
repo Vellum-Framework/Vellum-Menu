@@ -107,6 +107,19 @@ select {
   border-bottom: 1px solid rgba(208, 177, 130, 0.45);
 }
 
+.menu-grid {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+}
+
+.menu-grid-cell {
+  min-width: 0;
+  padding: 8px;
+  background: rgba(0, 0, 0, 0.2);
+  border: 1px solid rgba(208, 177, 130, 0.25);
+}
+
 .menu-element h2 {
   color: #dfc79e;
   font-size: 21px;
