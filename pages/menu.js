@@ -1,4 +1,5 @@
 (function() {
+  // For this script I thought it best to use Vue's render functions to dynamically make everything in JS rather than have several UI files
   "use strict";
 
   const { h, ref } = window.Vue;
@@ -40,6 +41,13 @@
         case "line":
           content = h("hr");
           break;
+        case "button":
+          content = h("button", {
+            class: "menu-button",
+            style: data.elementStyle,
+           onClick: () => this.sendCallback()
+          }, [data.value])
+          break;
       }
 
 
@@ -54,7 +62,7 @@
       */
       return h("div", {
         class: "menu-element",
-        style: data.style || element.style || "",
+        style: data.containerDivStyle || element.style || "",
       }, [content]);
     }
   }
@@ -74,7 +82,7 @@
         this.$emit("closed", this.menu.menuId);
       },
       forwardAction(action) {
-        this.$emit("menu-action", action);
+        this.$emit("menu-action", action)
       }
     },
 
@@ -139,7 +147,7 @@
         h("div", { class: "menu-content" }, entries.map((entry) =>
           h(menuElement, {
             key: entry.key,
-            element: entry.element,
+            element: { ...entry.element, menuId: this.menu.menuId }, // Include the MenuId into the element so that we can allow scripters to easily sort for just their event
             onAction: this.forwardAction
           })
         ))
@@ -154,7 +162,7 @@
     setup() {
       const activeMenu = ref(null);
 
-      function prepMessage(receivedMessage) {
+      function prepMessage(receivedMessage) { // This function handles messages coming in from the lua side
         let message = receivedMessage;
         if (typeof message === "string") {
           try {
@@ -170,13 +178,22 @@
           }
         } else if (message.action === "closemenu" && activeMenu.value && String(activeMenu.value.menuId) === String(message.menuid)) {
           activeMenu.value = null;
+        } else if (message.action === "updateelement") {
+          const elementList = activeMenu.value.activePage.elements;
+          if (Array.isArray(elementList) && message.newElementData.elementId != null) {
+            const elementIndex = elementList.find(element => element.elementId === message.newElementData.elementId);
+            elementList[elementIndex] = message.newElementData;
+          }
         }
       }
       messageHandler = prepMessage;
 
-      function closeMenu(menuId) {
-        emitServer("close", { menuId } );
-        activeMenu.value = null;
+      function closeMenu() {
+        if (activeMenu.value.enableCloseBtn) {
+          emitServer("callback", { menu: activeMenu.value });
+          emitServer("close", { menu: activeMenu.value } );
+          activeMenu.value = null;
+        }
       }
 
       /*
@@ -212,7 +229,8 @@
         activeMenu.value? h(menuFrame, {
           key: String(activeMenu.value.menuId),
           menu: activeMenu.value,
-          onClosed: closeMenu
+          onClosed: closeMenu,
+          onMenuAction: action => emitServer(action.action, action.payload)
         }) : h("hr") // If it can not create the content it will simply display a line
       ])
     }

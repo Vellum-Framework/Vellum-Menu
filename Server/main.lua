@@ -5,12 +5,17 @@ Vellum.Loader.AsyncJobs.RunAsync(function ()
     -- Best to use this space to register you API's, functions, variables that need to exist the entire time etc
     local vellumMenu = {}
 
+
+    ---@param pid integer The players Player ID
+    ---@param modName string The name of your mod
+    ---@param message table The message you want to send to the web
     function vellumMenu.SendMessage(pid, modName, message)
         if type(message) == "table" then
 
             -- A lua switch
             local allMessages = {
                 ["closemenu"] = function ()
+                    SetPlayerWebFocus(pid, "vellum-menu", false, false)
                     HidePlayerWebFrame(pid, "vellum-menu")
                 end,
                 ["createmenu"] = function ()
@@ -38,6 +43,9 @@ Vellum.Loader.AsyncJobs.RunAsync(function ()
         end
     end
 
+    ---@param pid integer The players Player ID
+    ---@param modName string The name of your mod
+    ---@param menuData table The table containing all the data about the menu you want to create
     function vellumMenu.Create(pid, modName, menuData)
         if type(menuData) == "table" then
 
@@ -63,17 +71,27 @@ Vellum.Loader.AsyncJobs.RunAsync(function ()
                 end
             end
 
-            local sent, sendReason = SendPlayerWebMessage(pid, "vellum-menu", createMenuMessage)
-            if not sent then
-                if Vellum.Config.DebugMode then
-                    Vellum.Print.PrintLog("White", true, true, "Mod: " .. modName .. " failed to create menu using Vellum-Menu. Could not send message to web.", "Vellum-Menu", "BrightBlue")
-                    return
-                end
-            end
+            vellumMenu.SendMessage(pid, "Vellum-Menu", createMenuMessage)
         else
             if Vellum.Config.DebugMode then
                 Vellum.Print.PrintLog("White", true, true, "Mod: " .. modName .. " failed to create menu using Vellum-Menu. The data received was an improper format.", "Vellum-Menu", "BrightBlue")
                 return
+            end
+        end
+    end
+
+    ---@param pid integer The players Player ID
+    ---@param modName string The name of your mod
+    ---@param elementData table The table containing the new data about the element you want to update. NOTE the elementId MUST remain the same this can NOT change.
+    function vellumMenu.UpdateElement(pid, modName, elementData)
+        local message = {
+            action = "updateelement",
+            newElementData = elementData
+        }
+        local sent, sendReason = SendPlayerWebMessage(pid, "vellum-menu", message)
+        if not sent then
+            if Vellum.Config.DebugMode then
+                Vellum.Print.PrintLog("White", true, true, "Mod: " .. modName .. " failed to send message to Update Element to web. Reason: " .. sendReason, "Vellum-Menu", "BrightBlue")
             end
         end
     end
@@ -83,28 +101,6 @@ Vellum.Loader.AsyncJobs.RunAsync(function ()
 
     -- Any logic that needs to be done constantly
     -- If you have none you can ommit this loop
-    local demoMenu = {
-        menuid = "Vellum-Menu:Demo",
-        config = {
-            title = "Vellum Menu",
-            width = "600px",
-            height = "300px"
-        },
-        activepage = {
-            elements = {
-                {
-                    elementId = "MainHeader",
-                    type = "header",
-                    data = { value = "Testing" }
-                }
-            }
-        }
-    }
-
-    RegisterCommand("testvel", function ()
-        vellumMenu.Create(0, "Vellum-Menu", demoMenu)
-    end)
-
     while true do
         coroutine.yield()
     end
