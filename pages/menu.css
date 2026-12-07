@@ -51,6 +51,21 @@ select {
   transform: translate(-50%, -50%);
 }
 
+.menu-panel--left,
+.menu-panel--right {
+  top: 0;
+  transform: none;
+}
+
+.menu-panel--left {
+  left: 0;
+}
+
+.menu-panel--right {
+  right: 0;
+  left: auto;
+}
+
 .menu-title {
   position: relative;
   display: flex;
@@ -90,6 +105,12 @@ select {
 .menu-content {
   overflow: auto;
   padding: 12px 10px 18px;
+}
+
+.menu-panel--left .menu-content,
+.menu-panel--right .menu-content {
+  min-height: 0;
+  flex: 1;
 }
 
 .menu-element {

@@ -118,6 +118,7 @@
 
     render() {
       const config = this.menu.config || {};
+      const side = config.side === "left" || config.side === "right" ? config.side : null;
       const activePage = this.menu.activePage || {};
       const elements = Array.isArray(activePage) ? activePage : (activePage.elements || []);
 
@@ -156,10 +157,10 @@
         </section>
       */
       return h("section", {
-        class: "menu-panel",
+        class: ["menu-panel", side && `menu-panel--${side}`],
         style: {
-          width: config.width,
-          height: config.height
+          width: side ? "50vw" : config.width,
+          height: side ? "100vh" : config.height
         }
       }, [
         h("header", {
@@ -219,11 +220,12 @@
       messageHandler = prepMessage;
 
       function closeMenu() {
-        if (activeMenu.value.enableCloseBtn) {
-          emitServer("callback", { menu: activeMenu.value });
-          emitServer("close", { menu: activeMenu.value } );
-          activeMenu.value = null;
-        }
+        const menu = activeMenu.value;
+        if (!menu) return;
+
+        emitServer("callback", { menuId: menu.menuId, closed: true });
+        emitServer("close", { menu });
+        activeMenu.value = null;
       }
 
       /*
