@@ -57,11 +57,9 @@
         case "grid": {
           // Use only `data.grids`, with each grid's contents inside its `elements` array.
           const gridGroups = Array.isArray(data.grids) ? data.grids : [];
-          const columnCount = Math.max(gridGroups.length, 1);
 
           content = h("div", {
-            class: "menu-grid",
-            style: { gridTemplateColumns: `repeat(${columnCount}, minmax(0, 1fr))` }
+            class: "menu-grid"
           }, gridGroups.map((grid, index) => {
             const hasCellElements = grid && Array.isArray(grid.elements);
             const cellElements = hasCellElements ? grid.elements : [];
