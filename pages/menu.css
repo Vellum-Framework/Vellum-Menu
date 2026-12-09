@@ -193,6 +193,17 @@ select {
   white-space: pre-line;
 }
 
+.menu-input {
+  display: block;
+  width: 86%;
+  margin: 6px auto;
+  padding: 8px 10px;
+  color: #211b15;
+  background: #e8dfd1;
+  border: 1px solid #9a8060;
+  user-select: text;
+}
+
 .menu-button {
   display: block;
   width: 86%;

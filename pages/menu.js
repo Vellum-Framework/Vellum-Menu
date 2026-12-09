@@ -40,7 +40,7 @@
       sendCallback(value, hasValue) {
         const payload = { ...this.element };
         if (hasValue) {
-          this.data.value = value;
+          this.element.data.value = value;
           payload.value = value;
         }
         this.$emit("action", { action: "callback", payload });
@@ -79,6 +79,18 @@
             class: "text-display",
             style: data.elementStyle
           }, [data.value])
+          break;
+        case "input":
+          content = h("input", {
+            class: "menu-input",
+            type: "text",
+            value: data.value == null ? "" : String(data.value),
+            placeholder: data.placeholder || "",
+            style: data.elementStyle,
+            onInput: event => {
+              data.value = event.target.value;
+            }
+          });
           break;
         case "grid": {
           // Use only `data.grids`, with each grid's contents inside its `elements` array.
@@ -138,6 +150,16 @@
         this.$emit("closed", this.menu.menuId);
       },
       forwardAction(action) {
+        if (action.action === "callback") {
+          action = {
+            ...action,
+            payload: {
+              ...action.payload,
+              menu: this.menu,
+              activePage: this.menu.activePage
+            }
+          };
+        }
         this.$emit("menu-action", action)
       }
     },
