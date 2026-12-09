@@ -159,6 +159,14 @@
       } else {
         entries = [];
       }
+      const closeButton = this.menu.enableCloseBtn === false
+        ? null
+        : h("button", {
+            type: "button",
+            class: "close-button", "aria-label": "Close menu",
+            title: "Close menu",
+            onClick: this.close,
+          }, "×");
 
       /*
         The end result will be something like
@@ -194,12 +202,7 @@
           style: { cursor: "default", touchAction: "auto" }
         }, [
           h("span", config.title),
-          h("button", {
-            type: "button",
-            class: "close-button", "aria-label": "Close menu",
-            title: "Close menu",
-            onClick: this.close,
-          }, "×")
+          closeButton
         ]),
         h("div", { class: "menu-content" }, entries.map((entry) =>
           h(menuElement, {
@@ -284,12 +287,12 @@
         </main>
       */
       return () => h("main", [
-        activeMenu.value? h(menuFrame, {
+        activeMenu.value ? h(menuFrame, {
           key: String(activeMenu.value.menuId),
           menu: activeMenu.value,
           onClosed: closeMenu,
           onMenuAction: action => emitServer(action.action, action.payload)
-        }) : h("hr") // If it can not create the content it will simply display a line
+        }) : null
       ])
     }
   })

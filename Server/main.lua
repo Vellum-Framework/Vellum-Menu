@@ -52,6 +52,7 @@ Vellum.Loader.AsyncJobs.RunAsync(function ()
             local createMenuMessage = {
                 action = "createmenu",
                 menuId = menuData.menuid or menuData.menuId,
+                enableCloseBtn = menuData.enableCloseBtn,
                 config = menuData.config,
                 activePage = menuData.activepage or menuData.activePage
             }
