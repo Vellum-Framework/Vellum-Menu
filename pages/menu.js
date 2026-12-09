@@ -9,6 +9,25 @@
     await window.KcdMp.emitServer("vellum-menu:" + eventName, payload);
   }
 
+  async function copyText(value) {
+    const text = typeof value === "object" && value !== null ? JSON.stringify(value) : String(value);
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        if (!document.execCommand("copy")) {
+          throw new Error("The browser rejected the clipboard copy command.");
+        }
+      } finally {
+        textarea.remove();
+      }
+    }
+  }
+
   const menuElement = {
     props: {
       element: {
@@ -45,7 +64,14 @@
           content = h("button", {
             class: "menu-button",
             style: data.elementStyle,
-           onClick: () => this.sendCallback()
+            onClick: () => {
+              if (Object.prototype.hasOwnProperty.call(data, "copyToClip")) {
+                copyText(data.copyToClip).catch(error => {
+                  console.error("Failed to copy button value to clipboard.", error);
+                });
+              }
+              this.sendCallback();
+            }
           }, [data.value])
           break;
         case "text":
