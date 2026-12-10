@@ -92,6 +92,35 @@
             }
           });
           break;
+        case "slider": {
+          const min = data.min;
+          const max = data.max;
+          const step = data.step;
+          const configuredValue = data.value;
+          const value = Number.isFinite(configuredValue) ? Math.min(max, Math.max(min, configuredValue)) : min;
+
+          content = h("div", {
+            class: "menu-slider",
+            style: data.elementStyle
+          }, [
+            h("label", { class: "menu-slider-label" }, [
+              data.label || "Value",
+              h("output", { class: "menu-slider-value" }, String(value))
+            ]),
+            h("input", {
+              type: "range",
+              min,
+              max,
+              step,
+              value,
+              "aria-label": data.label || "Value",
+              onInput: event => {
+                data.value = Number(event.target.value);
+              }
+            })
+          ]);
+          break;
+        }
         case "grid": {
           // Use only `data.grids`, with each grid's contents inside its `elements` array.
           const gridGroups = Array.isArray(data.grids) ? data.grids : [];

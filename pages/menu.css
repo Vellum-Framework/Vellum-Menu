@@ -204,6 +204,23 @@ select {
   user-select: text;
 }
 
+.menu-slider {
+  width: 86%;
+  margin: 8px auto;
+}
+
+.menu-slider-label {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.menu-slider input[type="range"] {
+  display: block;
+  width: 100%;
+  accent-color: #9c3d2c;
+}
+
 .menu-button {
   display: block;
   width: 86%;
